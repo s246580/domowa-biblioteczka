@@ -1,4 +1,5 @@
 import { searchBooks } from './api.js';
+import { hasBook } from './store.js';
 
 const form = document.querySelector('#search-form');
 const input = document.querySelector('#search-input');
@@ -21,11 +22,17 @@ function createCard(book, index) {
     const cover = card.querySelector('.cover');
     const img = card.querySelector('img');
     const coverTitle = card.querySelector('.cover-title');
+    const addButton = card.querySelector('.add-btn');
 
     card.style.setProperty('--delay', `${index * 60}ms`);
     card.querySelector('.book-title').textContent = book.title;
     card.querySelector('.book-meta').textContent = book.year ? `${book.author} · ${book.year}` : book.author;
-    card.querySelector('.add-btn').dataset.id = book.id;
+    addButton.dataset.id = book.id;
+
+    if (hasBook(book.id)) {
+        addButton.textContent = '✓ Na półce';
+        addButton.disabled = true;
+    }
 
     if (book.cover) {
         img.src = book.cover;
@@ -92,9 +99,6 @@ function handleResultsClick(event) {
         detail: book,
         bubbles: true,
     }));
-
-    addButton.textContent = '✓ Na półce';
-    addButton.disabled = true;
 }
 
 export function initSearch() {
