@@ -11,6 +11,7 @@
         href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,600&display=swap">
     <link rel="stylesheet" href="css/base.css">
     <link rel="stylesheet" href="css/search.css">
+    <link rel="stylesheet" href="css/shelves.css">
 </head>
 
 <body>
@@ -46,6 +47,7 @@
                 </form>
             </div>
             <p id="search-status" aria-live="polite"></p>
+            <h2 class="visually-hidden">Wyniki wyszukiwania</h2>
             <div id="results" class="results"></div>
         </section>
 
@@ -55,7 +57,34 @@
         </section>
     </main>
 
-    <dialog id="finish-dialog"></dialog>
+    <dialog id="finish-dialog" aria-labelledby="finish-title">
+        <form id="finish-form" class="finish-form">
+            <h2 id="finish-title">Po przeczytaniu</h2>
+            <p id="finish-book" class="book-meta"></p>
+
+            <fieldset class="field">
+                <legend>Ocena</legend>
+                <star-rating id="finish-rating" value="0"></star-rating>
+                <p id="rating-error" class="field-error" aria-live="polite"></p>
+            </fieldset>
+
+            <div class="field">
+                <label for="finish-date">Data ukończenia</label>
+                <input type="date" id="finish-date" name="finishedAt" required>
+                <p class="field-hint">Wymagana, nie później niż dziś.</p>
+            </div>
+
+            <div class="field">
+                <label for="finish-note">Notatka <span class="optional">(opcjonalnie, do 300 znaków)</span></label>
+                <textarea id="finish-note" name="note" rows="4" maxlength="300"></textarea>
+            </div>
+
+            <div class="dialog-actions">
+                <button type="button" class="btn btn--ghost" data-close>Anuluj</button>
+                <button type="submit" class="btn">Zapisz</button>
+            </div>
+        </form>
+    </dialog>
 
     <footer class="site-footer">
         <p>© 2026 Sonia i Gabi</p>

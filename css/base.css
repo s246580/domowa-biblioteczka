@@ -11,6 +11,14 @@ body {
     --error: #b3261e;
     --on-primary: #fffaf2;
     --radius: 10px;
+    --backdrop: rgba(18, 26, 38, 0.55);
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;
+    --space-4: 16px;
+    --space-5: 20px;
+    --space-6: 24px;
+    --space-7: 32px;
     --shadow: 0 6px 14px rgba(31, 58,95, 0.15);
     --font-title: 'Newsreader', Georgia, serif;
     --font-text: 'Inter', system-ui, sans-serif;
@@ -261,4 +269,3 @@ main {
     clip-path: inset(50%);
     white-space: nowrap;
 }
-

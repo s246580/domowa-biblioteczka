@@ -1,0 +1,152 @@
+.review {
+    display: grid;
+    gap: var(--space-1);
+    margin-top: var(--space-1);
+}
+
+.review-stars {
+    color: var(--accent);
+    letter-spacing: 0.1em;
+}
+
+.review-note {
+    margin: 0;
+    font-size: 0.85rem;
+    font-style: italic;
+    overflow-wrap: anywhere;
+}
+
+#finish-dialog {
+    width: min(100% - 2 * var(--space-4), 460px);
+    padding: 0;
+    border: none;
+    border-radius: 14px;
+    background-color: var(--surface);
+    color: var(--text);
+    box-shadow: var(--shadow);
+
+    &::backdrop {
+        background-color: var(--backdrop);
+    }
+
+    &[open] {
+        animation: shelf-in 0.25s ease-out;
+    }
+}
+
+.finish-form {
+    display: grid;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-5);
+
+    @media (min-width: 768px) {
+        padding: var(--space-7);
+    }
+
+    & .book-meta {
+        margin-top: calc(-1 * var(--space-3));
+    }
+}
+
+.field {
+    display: grid;
+    gap: var(--space-2);
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: none;
+
+    & label,
+    & legend {
+        padding: 0;
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--primary);
+    }
+
+    & input,
+    & textarea {
+        min-height: 44px;
+        padding: var(--space-3);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background-color: var(--bg);
+        color: var(--text);
+    }
+
+    & textarea {
+        resize: vertical;
+    }
+
+    & :user-invalid {
+        border-color: var(--error);
+    }
+
+    & :user-invalid + .field-hint {
+        color: var(--error);
+    }
+}
+
+.optional {
+    font-weight: 400;
+    color: var(--muted);
+}
+
+.field-hint,
+.field-error {
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+}
+
+.field-error {
+    color: var(--error);
+
+    &:empty {
+        display: none;
+    }
+}
+
+.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: var(--space-2);
+}
+
+.btn {
+    min-height: 44px;
+    padding: 0 var(--space-5);
+    border: 1px solid var(--primary);
+    border-radius: var(--radius);
+    background-color: var(--primary);
+    color: var(--on-primary);
+    font-weight: 600;
+    cursor: pointer;
+    transition: background-color 0.2s, border-color 0.2s;
+
+    &:hover {
+        background-color: var(--accent);
+        border-color: var(--accent);
+    }
+}
+
+.btn--ghost {
+    background-color: transparent;
+    color: var(--primary);
+
+    &:hover {
+        background-color: var(--beige);
+        border-color: var(--primary);
+    }
+}
+
+@keyframes shelf-in {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}

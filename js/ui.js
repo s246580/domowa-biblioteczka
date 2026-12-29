@@ -1,17 +1,38 @@
-import { SHELVES, subscribe, hasBook, addBook, moveBook, removeBook } from './store.js';
+import {
+    SHELVES,
+    MAX_RATING,
+    subscribe,
+    getBook,
+    hasBook,
+    addBook,
+    moveBook,
+    finishBook,
+    removeBook,
+} from './store.js';
 
 const shelvesEl = document.querySelector('#shelves');
 const countEl = document.querySelector('#shelf-count');
+const dialog = document.querySelector('#finish-dialog');
+const form = document.querySelector('#finish-form');
+const dialogBook = document.querySelector('#finish-book');
+const rating = document.querySelector('#finish-rating');
+const ratingError = document.querySelector('#rating-error');
+const dateInput = form.elements.finishedAt;
+const noteInput = form.elements.note;
 
 const ACTIONS = {
     'to-read': [{ action: 'move', shelf: 'reading', label: 'Zaczynam czytać' }],
     reading: [
         { action: 'move', shelf: 'to-read', label: 'Odłóż' },
-        { action: 'move', shelf: 'read', label: 'Przeczytana' },
+        { action: 'finish', label: 'Przeczytana' },
     ],
-    read: [{ action: 'move', shelf: 'reading', label: 'Czytam jeszcze raz' }],
+    read: [
+        { action: 'move', shelf: 'reading', label: 'Czytam jeszcze raz' },
+        { action: 'finish', label: 'Edytuj ocenę' },
+    ],
 };
 
+let finishingId = null;
 
 function el(tag, className = '', text) {
     const node = document.createElement(tag);
@@ -24,6 +45,16 @@ function el(tag, className = '', text) {
     return node;
 }
 
+function today() {
+    const now = new Date();
+    const pad = (number) => String(number).padStart(2, '0');
+    return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+function formatDate(isoDate) {
+    const [year, month, day] = isoDate.split('-');
+    return `${day}.${month}.${year}`;
+}
 
 function createCover(book) {
     const cover = el('div', 'cover shelf-cover');
@@ -40,11 +71,24 @@ function createCover(book) {
 
     const img = el('img');
     img.src = book.cover;
-    img.alt = ''; 
+    img.alt = '';
     img.loading = 'lazy';
     img.addEventListener('error', showFallback, { once: true });
     cover.append(img);
     return cover;
+}
+
+function createReview({ rating: value, finishedAt, note }) {
+    const review = el('div', 'review');
+    const stars = el('span', 'review-stars', '★'.repeat(value) + '☆'.repeat(MAX_RATING - value));
+    stars.setAttribute('role', 'img');
+    stars.setAttribute('aria-label', `Ocena: ${value} na ${MAX_RATING}`);
+
+    review.append(stars, el('p', 'book-meta', `Skończona ${formatDate(finishedAt)}`));
+    if (note) {
+        review.append(el('p', 'review-note', note));
+    }
+    return review;
 }
 
 function createButton(label, action, shelf) {
@@ -63,6 +107,10 @@ function createBookItem(book) {
 
     const info = el('div', 'shelf-book-info');
     info.append(el('h4', 'shelf-book-title', book.title), el('p', 'book-meta', book.author));
+
+    if (book.shelf === 'read' && book.review) {
+        info.append(createReview(book.review));
+    }
 
     const actions = el('div', 'shelf-actions');
     for (const { action, shelf, label } of ACTIONS[book.shelf]) {
@@ -116,7 +164,6 @@ function syncAddButtons() {
     });
 }
 
-
 function handleShelvesClick(event) {
     const button = event.target.closest('button[data-action]');
     if (!button) {
@@ -130,13 +177,58 @@ function handleShelvesClick(event) {
         moveBook(id, shelf);
     } else if (action === 'remove') {
         removeBook(id);
+    } else if (action === 'finish') {
+        openFinishDialog(id);
     }
+}
+
+function openFinishDialog(id) {
+    const book = getBook(id);
+    if (!book) {
+        return;
+    }
+
+    finishingId = id;
+    form.reset();
+    dialogBook.textContent = `${book.title} · ${book.author}`;
+    rating.value = book.review?.rating ?? 0;
+    dateInput.max = today();
+    dateInput.value = book.review?.finishedAt ?? today();
+    noteInput.value = book.review?.note ?? '';
+    ratingError.textContent = '';
+    dialog.showModal();
+}
+
+function handleFinishSubmit(event) {
+    event.preventDefault();
+
+    const value = Number(rating.value);
+    if (!Number.isInteger(value) || value < 1 || value > MAX_RATING) {
+        ratingError.textContent = `Wybierz ocenę od 1 do ${MAX_RATING} gwiazdek.`;
+        return;
+    }
+
+    finishBook(finishingId, {
+        rating: value,
+        finishedAt: dateInput.value,
+        note: noteInput.value.trim(),
+    });
+    dialog.close();
 }
 
 export function initShelves() {
     document.addEventListener('add-to-shelf', (event) => addBook(event.detail));
 
     shelvesEl.addEventListener('click', handleShelvesClick);
+
+    form.addEventListener('submit', handleFinishSubmit);
+    form.querySelector('[data-close]').addEventListener('click', () => dialog.close());
+    dialog.addEventListener('close', () => {
+        finishingId = null;
+    });
+    rating.addEventListener('rating-change', () => {
+        ratingError.textContent = '';
+    });
 
     subscribe((books) => {
         renderShelves(books);
