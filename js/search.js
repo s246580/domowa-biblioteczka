@@ -36,6 +36,7 @@ function createCard(book, index) {
 
     if (book.cover) {
         img.src = book.cover;
+        img.srcset = `${book.cover} 1x, ${book.cover.replace('-M.jpg', '-L.jpg')} 2x`;
         img.alt = `Okładka ${book.title}`;
         coverTitle.remove();
     } else {
