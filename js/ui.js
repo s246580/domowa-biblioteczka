@@ -56,6 +56,28 @@ function formatDate(isoDate) {
     return `${day}.${month}.${year}`;
 }
 
+function showView(id) {
+    document.querySelectorAll('.view').forEach((view) => {
+        view.hidden = view.id !== id;
+    });
+    document.querySelectorAll('.tabs a').forEach((tab) => {
+        if (tab.hash === `#${id}`) {
+            tab.setAttribute('aria-current', 'page');
+        } else {
+            tab.removeAttribute('aria-current');
+        }
+    });
+}
+
+function handleNavClick(event) {
+    const link = event.target.closest('a[href^="#"]');
+    if (!link) {
+        return;
+    }
+    event.preventDefault();
+    showView(link.hash.slice(1));
+}
+
 function createCover(book) {
     const cover = el('div', 'cover shelf-cover');
 
@@ -217,6 +239,9 @@ function handleFinishSubmit(event) {
 }
 
 export function initShelves() {
+    showView('szukaj');
+    document.querySelector('.site-header').addEventListener('click', handleNavClick);
+
     document.addEventListener('add-to-shelf', (event) => addBook(event.detail));
 
     shelvesEl.addEventListener('click', handleShelvesClick);

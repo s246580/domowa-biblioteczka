@@ -1,3 +1,7 @@
+.view[hidden] {
+    display: none;
+}
+
 .review {
     display: grid;
     gap: var(--space-1);
