@@ -12,6 +12,15 @@ let lastQuery = '';
 let currentBooks = [];
 let isLoading = false;
 
+const SUGGESTIONS = [
+    'Stanisław Lem',
+    'Andrzej Sapkowski',
+    'Olga Tokarczuk',
+    'Henryk Sienkiewicz',
+    'Bolesław Prus',
+    'Wisława Szymborska',
+];
+
 function setStatus(text, type = '') {
     status.textContent = text;
     status.className = type;
@@ -102,7 +111,27 @@ function handleResultsClick(event) {
     }));
 }
 
+async function loadSuggestions() {
+    const author = SUGGESTIONS[Math.floor(Math.random() * SUGGESTIONS.length)];
+    setStatus('Ładuję propozycje...', 'is-loading');
+
+    try {
+        const books = await searchBooks(author);
+
+        if (lastQuery || isLoading) {
+            return;
+        }
+
+        currentBooks = books;
+        renderResults(books);
+        setStatus(`Na dobry początek: ${author}`);
+    } catch (error) {
+        setStatus('');
+    }
+}
+
 export function initSearch() {
     form.addEventListener('submit', handleSubmit);
     results.addEventListener('click', handleResultsClick);
+    loadSuggestions();
 }
