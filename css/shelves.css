@@ -65,6 +65,10 @@
     padding: var(--space-3);
     background-color: var(--surface);
     border-radius: var(--radius);
+
+    &.is-new {
+        animation: shelf-in 0.4s ease-out;
+    }
 }
 
 .shelf-cover {

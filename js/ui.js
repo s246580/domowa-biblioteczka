@@ -33,6 +33,8 @@ const ACTIONS = {
 };
 
 let finishingId = null;
+let renderedKeys = new Set();
+let isFirstRender = true;
 
 function el(tag, className = '', text) {
     const node = document.createElement(tag);
@@ -127,6 +129,10 @@ function createBookItem(book) {
     const item = el('li', 'shelf-book');
     item.dataset.id = book.id;
 
+    if (!isFirstRender && !renderedKeys.has(`${book.id}:${book.shelf}`)) {
+        item.classList.add('is-new');
+    }
+
     const info = el('div', 'shelf-book-info');
     info.append(el('h4', 'shelf-book-title', book.title), el('p', 'book-meta', book.author));
 
@@ -172,6 +178,9 @@ function createShelf(shelf, books) {
 
 function renderShelves(books) {
     shelvesEl.replaceChildren(...SHELVES.map((shelf) => createShelf(shelf, books)));
+
+    renderedKeys = new Set(books.map((book) => `${book.id}:${book.shelf}`));
+    isFirstRender = false;
 }
 
 function renderCount(books) {
