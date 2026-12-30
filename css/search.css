@@ -142,7 +142,7 @@
     transition: transform 0.2s, box-shadow 0.2s;
 
     &:hover {
-        transform: translate(-3px);
+        transform: translateY(-3px);
         box-shadow: var(--shadow);
     }
 
